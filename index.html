@@ -1,0 +1,184 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXORA | All-in-One Hub</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="navbar">
+        <h2 class="logo">NEXORA<span>.</span></h2>
+
+        
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="pages/login.html" id="loginLink">Login</a>
+        <a href="pages/profile.html" id="profileLink" style="display:none;">Profile</a>
+        <a href="#tools">Tools</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+        <a href="#" id="logoutLink" style="display:none;" onclick="logoutUser(event)">Logout</a>
+    </nav>
+
+        <button id="themeBtn">🌙</button>
+
+        <div class="user-profile">
+            <span id="welcomeUser">Welcome!</span>
+            <button onclick="window.location.href='pages/profile.html'">My Profile</button>
+            <button onclick="logout()">Logout</button>
+        </div>
+
+    </header>
+
+    <section class="hero" id="home">
+        <p class="tagline">YOUR DIGITAL WORLD</p>
+
+        <h1>Everything You Need.<br>
+            <span>One Smart Hub.</span>
+        </h1>
+
+        <p class="description">
+            Explore smart tools designed to make
+            your everyday life easier and faster.
+        </p>
+
+        <a href="#tools" class="main-btn">Explore Tools →</a>
+    </section>
+    
+    <!-- Dashboard Section -->
+    <section class="dashboard" id="dashboard">
+
+        <h2>📊 Your Dashboard</h2>
+        <p>Manage your digital workspace in one place.</p>
+
+        <div class="dashboard-cards">
+
+            <div class="dashboard-card">
+                <h3>🚀</h3>
+                <h2 id="totalTools">0</h2>
+                <p>Available Tools</p>
+            </div>
+
+        <div class="dashboard-card">
+            <h3>⚡</h3>
+            <h2>Smart</h2>
+            <p>Productivity Hub</p>
+        </div>
+
+        <div class="dashboard-card">
+            <h3>💜</h3>
+            <h2>One</h2>
+            <p>Unified Workspace</p>
+        </div>
+
+    </div>
+
+</section>
+
+    <section class="tools" id="tools">
+        <h2>Explore Your Tools</h2>
+        <p>Everything in one place.</p>
+
+
+    <input
+        type="text"
+      id="searchInput"
+        placeholder="🔍 Search your tools..."
+        class="search-box"
+    />
+
+
+        <div class="tool-grid">
+
+            <div class="tool-card"
+                 onclick="window.location.href='pages/calculator.html'">
+                <h3>🧮 Calculator</h3>
+                <p>Calculate anything easily.</p>
+            </div>
+
+            <div class="tool-card"
+                 onclick="window.location.href='pages/todo.html'">
+
+                <h3>📝 To-Do List</h3>
+                <p>Organize your daily tasks.</p>
+
+            </div>
+
+            <div class="tool-card"
+                 onclick="window.location.href='pages/notes.html'">
+                <h3>📒 Notes</h3>
+                <p>Save your important ideas.</p>
+            </div>
+
+            <div class="tool-card"
+                 onclick="window.location.href='pages/expense.html'">
+                <h3>💰 Expense Tracker</h3>
+                <p>Track your daily expenses.</p>
+            </div>
+            
+            <div class="tool-card"
+                 onclick="window.location.href='pages/quiz.html'">
+                <h3>🧠Quiz</h3>
+                <p>Test your knowledge with fun quizzes.</p>
+            </div>
+           
+             <div class="tool-card"
+                 onclick="window.location.href='pages/passwordgenerator.html'">
+                <h3>🔐Password Generator</h3>
+                <p>Generate strong random passwords.</p>
+            </div>
+        </div>   
+    </section>
+    
+    <section class="about-section" id="about">
+        <h2>About NEXORA</h2>
+
+        <p>
+            NEXORA is an all-in-one web hub designed to make
+            everyday tasks simple and easy.
+        </p>
+
+        <p>
+            It provides useful tools like Calculator, To-Do List,
+            Notes, Expense Tracker, Quiz and Password Generator
+            in one place.
+        </p>
+
+        <p class="about-tagline">
+            One Platform. Multiple Tools. Endless Possibilities.
+        </p>
+    </section>
+    
+    <section class="contact-section" id="contact">
+        <h2>Contact Us</h2>
+        <p>Have questions or suggestions? Get in touch with us!</p>
+
+        <form id="contactForm">
+            <input type="text" id="contactName"
+                   placeholder="Enter your name" required>
+
+            <input type="email" id="contactEmail"
+                   placeholder="Enter your email" required>
+
+            <textarea id="contactMessage"
+                      placeholder="Write your message"
+                      required></textarea>
+
+            <button type="submit">Send Message</button>
+        </form>
+
+        <p id="contactStatus"></p>
+    </section>
+
+    
+    <footer class="footer">
+        <p>© 2026 NEXORA. All Rights Reserved.</p>
+        <p>Created with ❤️ by Jenifer S</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
