@@ -1,0 +1,233 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXORA - My Profile</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #160b2e, #32145c);
+    color: white;
+    padding: 30px 15px;
+}
+
+.container {
+    max-width: 600px;
+    margin: 30px auto;
+}
+
+.back {
+    color: #d8b4fe;
+    text-decoration: none;
+}
+
+.profile-card {
+    background: #ffffff15;
+    border: 1px solid #ffffff25;
+    border-radius: 20px;
+    padding: 35px;
+    margin-top: 25px;
+    text-align: center;
+}
+
+.avatar {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #a855f7, #6b21a8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 50px;
+    margin: auto auto 20px;
+}
+
+h1 {
+    color: #d8b4fe;
+    margin-bottom: 10px;
+}
+
+.details {
+    text-align: left;
+    margin-top: 30px;
+}
+
+.details div {
+    background: #ffffff12;
+    padding: 18px;
+    border-radius: 10px;
+    margin-bottom: 15px;
+    overflow-wrap: anywhere;
+}
+
+.details p {
+    color: #d8b4fe;
+    margin-bottom: 8px;
+}
+
+button {
+    padding: 13px 25px;
+    border: none;
+    border-radius: 8px;
+    background: #a855f7;
+    color: white;
+    cursor: pointer;
+    margin-top: 20px;
+    font-size: 15px;
+}
+
+button:hover {
+    background: #7e22ce;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<a href="../index.html" class="back">← Back to NEXORA</a>
+
+<div class="profile-card">
+
+    <div class="avatar">👤</div>
+
+    <h1>My Profile</h1>
+    <p>Your NEXORA Account</p>
+
+    <div class="details">
+
+        <div>
+            <p>Full Name</p>
+            <h3 id="profileName">Loading...</h3>
+        </div>
+
+        <div>
+            <p>Email Address</p>
+            <h3 id="profileEmail">Loading...</h3>
+        </div>
+
+        <div>
+            <p>Account Status</p>
+            <h3>Active 💚</h3>
+        </div>
+
+    </div>
+    
+    <button onclick="editProfile()">Edit Profile ✏️</button>
+    <button onclick="changePassword()">Change Password 🔐</button>
+    <button onclick="logout()">Logout</button>
+
+</div>
+</div>
+
+<script>
+
+const userName = sessionStorage.getItem("nexoraUser");
+const userEmail = sessionStorage.getItem("nexoraEmail");
+
+document.getElementById("profileName").textContent =
+    userName || "Guest User";
+
+document.getElementById("profileEmail").textContent =
+    userEmail || "Email not available";
+
+function logout() {
+    sessionStorage.removeItem("nexoraLoggedIn");
+    sessionStorage.removeItem("nexoraUser");
+    sessionStorage.removeItem("nexoraEmail");
+
+    window.location.href = "login.html";
+}
+function editProfile() {
+    const oldEmail = sessionStorage.getItem("nexoraEmail");
+
+    let newName = prompt("Enter your new name:");
+    if (newName === null || newName.trim() === "") return;
+
+    let newEmail = prompt("Enter your new email:");
+    if (newEmail === null || newEmail.trim() === "") return;
+
+    newName = newName.trim();
+    newEmail = newEmail.trim();
+
+    const users = JSON.parse(localStorage.getItem("nexoraUsers") || "[]");
+
+    const userIndex = users.findIndex(user => user.email === oldEmail);
+
+    if (userIndex === -1) {
+        alert("Account not found. Please login again.");
+        return;
+    }
+
+    const emailExists = users.some((user, index) =>
+        index !== userIndex &&
+        user.email.toLowerCase() === newEmail.toLowerCase()
+    );
+
+    if (emailExists) {
+        alert("This email is already registered!");
+        return;
+    }
+
+    users[userIndex].name = newName;
+    users[userIndex].email = newEmail;
+
+    localStorage.setItem("nexoraUsers", JSON.stringify(users));
+
+    sessionStorage.setItem("nexoraUser", newName);
+    sessionStorage.setItem("nexoraEmail", newEmail);
+
+    document.getElementById("profileName").textContent = newName;
+    document.getElementById("profileEmail").textContent = newEmail;
+
+    alert("Profile updated successfully! 💜");
+}
+function changePassword() {
+    const email = sessionStorage.getItem("nexoraEmail");
+    const oldPassword = prompt("Enter your current password:");
+
+    if (oldPassword === null) return;
+
+    const users = JSON.parse(localStorage.getItem("nexoraUsers") || "[]");
+
+    const user = users.find(u => u.email === email);
+
+    if (!user || user.password !== oldPassword) {
+        alert("Incorrect current password!");
+        return;
+    }
+
+    const newPassword = prompt("Enter your new password:");
+
+    if (!newPassword || newPassword.trim().length < 6) {
+        alert("Password must contain at least 6 characters!");
+        return;
+    }
+
+    const confirmPassword = prompt("Confirm your new password:");
+
+    if (newPassword !== confirmPassword) {
+        alert("Passwords do not match!");
+        return;
+    }
+
+    user.password = newPassword;
+    localStorage.setItem("nexoraUsers", JSON.stringify(users));
+
+    alert("Password changed successfully! 💜");
+}
+</script>
+
+</body>
+</html>

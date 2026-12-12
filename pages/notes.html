@@ -1,0 +1,199 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXORA - Notes</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #160b2e, #32145c);
+            color: white;
+            min-height: 100vh;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        h1 {
+            text-align: center;
+            margin: 25px 0;
+            color: #d8b4fe;
+        }
+
+        .back {
+            color: #d8b4fe;
+            text-decoration: none;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 14px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 10px;
+            outline: none;
+            font-size: 16px;
+        }
+
+        textarea {
+            height: 130px;
+            resize: vertical;
+        }
+
+        button {
+            padding: 12px 22px;
+            border: none;
+            border-radius: 8px;
+            background: #a855f7;
+            color: white;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        button:hover {
+            background: #7e22ce;
+        }
+
+        .note {
+            background: #ffffff18;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 15px;
+            overflow-wrap: anywhere;
+        }
+
+        .note h3 {
+            color: #d8b4fe;
+            margin-bottom: 10px;
+        }
+
+        .note p {
+            white-space: pre-wrap;
+        }
+
+        .actions {
+            margin-top: 12px;
+        }
+
+        #notesList {
+            margin-top: 25px;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <a class="back" href="../index.html">← Back to NEXORA</a>
+
+    <h1>📒 My Notes</h1>
+
+    <input type="text" id="title" placeholder="Enter note title">
+
+    <textarea id="content" placeholder="Write your notes here..."></textarea>
+
+    <button onclick="saveNote()">Save Note</button>
+
+    <input type="text" id="search" placeholder="Search notes..."
+           oninput="displayNotes()">
+
+    <div id="notesList"></div>
+
+</div>
+
+<script>
+    let notes = JSON.parse(localStorage.getItem("nexoraNotes")) || [];
+    let editIndex = -1;
+
+    function saveNote() {
+        const title = document.getElementById("title").value.trim();
+        const content = document.getElementById("content").value.trim();
+
+        if (!title || !content) {
+            alert("Please enter title and note!");
+            return;
+        }
+
+        const note = { title, content };
+
+        if (editIndex === -1) {
+            notes.push(note);
+        } else {
+            notes[editIndex] = note;
+            editIndex = -1;
+        }
+
+        localStorage.setItem("nexoraNotes", JSON.stringify(notes));
+
+        document.getElementById("title").value = "";
+        document.getElementById("content").value = "";
+
+        displayNotes();
+    }
+
+    function displayNotes() {
+        const list = document.getElementById("notesList");
+        const search = document.getElementById("search").value.toLowerCase();
+
+        list.innerHTML = "";
+
+        notes.forEach((note, index) => {
+            if (
+                note.title.toLowerCase().includes(search) ||
+                note.content.toLowerCase().includes(search)
+            ) {
+                list.innerHTML += `
+                    <div class="note">
+                        <h3>${escapeHTML(note.title)}</h3>
+                        <p>${escapeHTML(note.content)}</p>
+                        <div class="actions">
+                            <button onclick="editNote(${index})">Edit</button>
+                            <button onclick="deleteNote(${index})">Delete</button>
+                        </div>
+                    </div>
+                `;
+            }
+        });
+    }
+
+    function editNote(index) {
+        document.getElementById("title").value = notes[index].title;
+        document.getElementById("content").value = notes[index].content;
+        editIndex = index;
+    }
+
+    function deleteNote(index) {
+        if (confirm("Delete this note?")) {
+            notes.splice(index, 1);
+            localStorage.setItem("nexoraNotes", JSON.stringify(notes));
+            displayNotes();
+        }
+    }
+
+    function escapeHTML(value) {
+        return value.replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[char]);
+    }
+
+    displayNotes();
+</script>
+
+</body>
+</html>

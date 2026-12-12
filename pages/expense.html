@@ -1,0 +1,409 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXORA - Expense Tracker</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg, #160b2e, #32145c);
+    color: white;
+    min-height: 100vh;
+    padding: 30px;
+}
+
+.container {
+    max-width: 850px;
+    margin: auto;
+}
+
+.back {
+    color: #d8b4fe;
+    text-decoration: none;
+}
+
+h1 {
+    text-align: center;
+    margin: 25px 0;
+    color: #d8b4fe;
+}
+
+.card {
+    background: #ffffff15;
+    padding: 25px;
+    border-radius: 15px;
+    margin-bottom: 20px;
+}
+
+input, select {
+    width: 100%;
+    padding: 13px;
+    margin: 10px 0;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+}
+
+button {
+    background: #a855f7;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    margin: 5px;
+}
+
+button:hover {
+    background: #7e22ce;
+}
+
+.total {
+    text-align: center;
+    font-size: 30px;
+    color: #86efac;
+    margin-top: 15px;
+}
+
+.expense {
+    background: #ffffff18;
+    padding: 18px;
+    border-radius: 10px;
+    margin-top: 12px;
+    overflow-wrap: anywhere;
+}
+
+.expense h3 {
+    color: #d8b4fe;
+    margin-bottom: 8px;
+}
+
+.expense button {
+    background: #dc2626;
+}
+
+/* CATEGORY SUMMARY */
+
+#categorySummary {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.category-box {
+    background: rgba(168, 85, 247, 0.15);
+    border: 1px solid rgba(216, 180, 254, 0.3);
+    padding: 18px;
+    border-radius: 12px;
+}
+
+.category-box h3 {
+    color: #d8b4fe;
+    margin-bottom: 10px;
+}
+
+.category-box p {
+    font-size: 20px;
+    font-weight: bold;
+    color: #86efac;
+}
+
+/* MONTHLY CHART */
+
+#monthlyChart {
+    display: flex;
+    align-items: end;
+    gap: 15px;
+    min-height: 220px;
+    padding: 20px 5px 5px;
+    overflow-x: auto;
+}
+
+.month-bar {
+    min-width: 45px;
+    flex: 1;
+    text-align: center;
+}
+
+.bar-fill {
+    background: linear-gradient(180deg, #c084fc, #7e22ce);
+    border-radius: 8px 8px 0 0;
+    min-height: 5px;
+    width: 100%;
+    transition: height 0.3s;
+}
+
+.bar-amount {
+    font-size: 11px;
+    margin-bottom: 6px;
+    overflow-wrap: anywhere;
+}
+
+.month-label {
+    font-size: 12px;
+    margin-top: 8px;
+}
+
+@media (max-width: 600px) {
+    #categorySummary {
+        grid-template-columns: 1fr;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<a href="../index.html" class="back">← Back to NEXORA</a>
+
+<h1>💰 Expense Tracker</h1>
+
+<div class="card">
+
+<h2>Add New Expense</h2>
+
+<input type="text" id="expenseName"
+placeholder="Expense Name">
+
+<input type="number" id="amount"
+placeholder="Amount (₹)" min="0.01" step="0.01">
+
+<select id="category">
+<option value="">Select Category</option>
+<option>Food</option>
+<option>Travel</option>
+<option>Shopping</option>
+<option>Education</option>
+<option>Entertainment</option>
+<option>Other</option>
+</select>
+
+<input type="date" id="date">
+
+<button onclick="addExpense()">Add Expense</button>
+
+</div>
+
+<div class="card">
+<h2>Total Expenses</h2>
+<div class="total" id="total">₹0.00</div>
+</div>
+
+<!-- Category Summary -->
+<div class="card">
+    <h2>📊 Category-wise Summary</h2>
+    <div id="categorySummary"></div>
+</div>
+
+<!-- Monthly Spending Chart -->
+<div class="card">
+    <h2>📅 Monthly Spending Chart</h2>
+    <div id="monthlyChart"></div>
+</div>
+
+<div class="card">
+<h2>Expense History</h2>
+<div id="expenseList"></div>
+</div>
+
+</div>
+
+<script>
+
+let expenses = JSON.parse(localStorage.getItem("nexoraExpenses")) || [];
+
+document.getElementById("date").value =
+new Date().toISOString().split("T")[0];
+
+function addExpense() {
+
+    const name = document.getElementById("expenseName").value.trim();
+    const amount = Number(document.getElementById("amount").value);
+    const category = document.getElementById("category").value;
+    const date = document.getElementById("date").value;
+
+    if (!name || !category || !date || !Number.isFinite(amount) || amount <= 0) {
+        alert("Please enter valid expense details!");
+        return;
+    }
+
+    expenses.push({
+        name: name,
+        amount: amount,
+        category: category,
+        date: date
+    });
+
+    localStorage.setItem("nexoraExpenses", JSON.stringify(expenses));
+
+    document.getElementById("expenseName").value = "";
+    document.getElementById("amount").value = "";
+    document.getElementById("category").value = "";
+
+    displayExpenses();
+}
+
+function displayExpenses() {
+
+    const list = document.getElementById("expenseList");
+    const totalElement = document.getElementById("total");
+
+    list.innerHTML = "";
+
+    let total = 0;
+
+    expenses.forEach((expense, index) => {
+
+        total += expense.amount;
+
+        const item = document.createElement("div");
+        item.className = "expense";
+
+        const heading = document.createElement("h3");
+        heading.textContent = expense.name;
+
+        const details = document.createElement("p");
+        details.textContent =
+            "₹" + expense.amount.toFixed(2) +
+            " | " + expense.category +
+            " | " + expense.date;
+
+        const deleteButton = document.createElement("button");
+        deleteButton.textContent = "Delete";
+        deleteButton.onclick = () => deleteExpense(index);
+
+        item.append(heading, details, deleteButton);
+        list.appendChild(item);
+    });
+
+    totalElement.textContent = "₹" + total.toFixed(2);
+
+    // CATEGORY-WISE SUMMARY
+    const categories = [
+        "Food", "Travel", "Shopping",
+        "Education", "Entertainment", "Other"
+    ];
+
+    const categoryTotals = {};
+
+    categories.forEach(category => {
+        categoryTotals[category] = 0;
+    });
+
+    expenses.forEach(expense => {
+        if (categoryTotals[expense.category] !== undefined) {
+            categoryTotals[expense.category] += expense.amount;
+        }
+    });
+
+    const summary = document.getElementById("categorySummary");
+    summary.innerHTML = "";
+
+    categories.forEach(category => {
+        const box = document.createElement("div");
+        box.className = "category-box";
+
+        const heading = document.createElement("h3");
+        heading.textContent = "📌 " + category;
+
+        const amount = document.createElement("p");
+        amount.textContent =
+            "₹" + categoryTotals[category].toFixed(2);
+
+        box.append(heading, amount);
+        summary.appendChild(box);
+    });
+
+    // MONTHLY SPENDING CHART - LAST 6 MONTHS
+    const monthlyTotals = {};
+    const now = new Date();
+
+    for (let i = 5; i >= 0; i--) {
+        const monthDate = new Date(
+            now.getFullYear(),
+            now.getMonth() - i,
+            1
+        );
+
+        const key =
+            monthDate.getFullYear() + "-" +
+            String(monthDate.getMonth() + 1).padStart(2, "0");
+
+        monthlyTotals[key] = {
+            label: monthDate.toLocaleString("en", {
+                month: "short"
+            }),
+            amount: 0
+        };
+    }
+
+    expenses.forEach(expense => {
+        const key = expense.date.substring(0, 7);
+
+        if (monthlyTotals[key]) {
+            monthlyTotals[key].amount += expense.amount;
+        }
+    });
+
+    const chart = document.getElementById("monthlyChart");
+    chart.innerHTML = "";
+
+    const maxAmount = Math.max(
+        1,
+        ...Object.values(monthlyTotals).map(m => m.amount)
+    );
+
+    Object.values(monthlyTotals).forEach(month => {
+        const column = document.createElement("div");
+        column.className = "month-bar";
+
+        const amount = document.createElement("div");
+        amount.className = "bar-amount";
+        amount.textContent = "₹" + month.amount.toFixed(0);
+
+        const bar = document.createElement("div");
+        bar.className = "bar-fill";
+        bar.style.height =
+            Math.max(5, (month.amount / maxAmount) * 130) + "px";
+
+        const label = document.createElement("div");
+        label.className = "month-label";
+        label.textContent = month.label;
+
+        column.append(amount, bar, label);
+        chart.appendChild(column);
+    });
+
+}
+
+function deleteExpense(index) {
+
+    if (confirm("Delete this expense?")) {
+
+        expenses.splice(index, 1);
+
+        localStorage.setItem("nexoraExpenses", JSON.stringify(expenses));
+
+        displayExpenses();
+    }
+}
+
+displayExpenses();
+
+</script>
+
+</body>
+</html>

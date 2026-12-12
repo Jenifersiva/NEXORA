@@ -1,0 +1,252 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>NEXORA | To-Do List</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+    background: #0b0b18;
+    color: white;
+    min-height: 100vh;
+    padding: 25px;
+}
+
+.back {
+    color: #c084fc;
+    text-decoration: none;
+    font-size: 16px;
+}
+
+.container {
+    max-width: 550px;
+    margin: 60px auto;
+    background: #17172d;
+    padding: 30px;
+    border-radius: 20px;
+    border: 1px solid #393958;
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 10px;
+    color: #c084fc;
+}
+
+.subtitle {
+    text-align: center;
+    color: #aaa;
+    margin-bottom: 30px;
+}
+
+.task-input {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 25px;
+}
+
+.task-input input {
+    flex: 1;
+    min-width: 0;
+    padding: 13px;
+    border-radius: 10px;
+    border: 1px solid #555;
+    background: #0b0b18;
+    color: white;
+    outline: none;
+}
+
+.task-input button {
+    padding: 12px 18px;
+    border: none;
+    border-radius: 10px;
+    background: #9333ea;
+    color: white;
+    cursor: pointer;
+}
+
+#taskList {
+    list-style: none;
+}
+
+#taskList li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #242440;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 12px;
+}
+
+#taskList li span {
+    flex: 1;
+    overflow-wrap: anywhere;
+}
+
+#taskList li.completed span {
+    text-decoration: line-through;
+    color: #888;
+}
+
+.delete-btn {
+    background: #dc2626;
+    color: white;
+    border: none;
+    padding: 7px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+#count {
+    color: #c084fc;
+    margin-top: 20px;
+    text-align: center;
+}
+
+</style>
+</head>
+
+<body>
+
+<a href="../index.html" class="back">
+← Back to NEXORA
+</a>
+
+<div class="container">
+
+    <h1>📝 My To-Do List</h1>
+
+    <p class="subtitle">
+        Organize your daily tasks
+    </p>
+
+    <div class="task-input">
+
+        <input
+            type="text"
+            id="taskInput"
+            placeholder="Enter your task..."
+        >
+
+        <button onclick="addTask()">Add</button>
+
+    </div>
+
+    <ul id="taskList"></ul>
+
+    <p id="count">Pending Tasks: 0</p>
+
+</div>
+
+<script>
+
+let tasks = JSON.parse(
+    localStorage.getItem("nexoraTasks") || "[]"
+);
+
+function saveTasks() {
+    localStorage.setItem(
+        "nexoraTasks",
+        JSON.stringify(tasks)
+    );
+}
+
+function displayTasks() {
+
+    const taskList =
+        document.getElementById("taskList");
+
+    taskList.innerHTML = "";
+
+    tasks.forEach(function(task, index) {
+
+        const li = document.createElement("li");
+
+        if (task.completed) {
+            li.classList.add("completed");
+        }
+
+        const checkbox =
+            document.createElement("input");
+
+        checkbox.type = "checkbox";
+        checkbox.checked = task.completed;
+
+        checkbox.addEventListener("change", function() {
+            tasks[index].completed = checkbox.checked;
+            saveTasks();
+            displayTasks();
+        });
+
+        const span = document.createElement("span");
+        span.textContent = task.text;
+
+        const deleteBtn =
+            document.createElement("button");
+
+        deleteBtn.textContent = "Delete";
+        deleteBtn.className = "delete-btn";
+
+        deleteBtn.addEventListener("click", function() {
+            tasks.splice(index, 1);
+            saveTasks();
+            displayTasks();
+        });
+
+        li.appendChild(checkbox);
+        li.appendChild(span);
+        li.appendChild(deleteBtn);
+
+        taskList.appendChild(li);
+
+    });
+
+    const pending = tasks.filter(
+        task => !task.completed
+    ).length;
+
+    document.getElementById("count").textContent =
+        "Pending Tasks: " + pending;
+}
+
+function addTask() {
+
+    const input =
+        document.getElementById("taskInput");
+
+    const taskText = input.value.trim();
+
+    if (taskText === "") {
+        alert("Please enter a task!");
+        return;
+    }
+
+    tasks.push({
+        text: taskText,
+        completed: false
+    });
+
+    saveTasks();
+
+    input.value = "";
+
+    displayTasks();
+}
+
+displayTasks();
+
+</script>
+
+</body>
+</html>

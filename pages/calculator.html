@@ -1,1 +1,145 @@
-<!-- Calculator page -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXORA | Calculator</title>
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        .calculator {
+            max-width: 350px;
+            margin: 60px auto;
+            padding: 25px;
+            background: #17172d;
+            border: 1px solid #393958;
+            border-radius: 20px;
+        }
+
+        .calculator input {
+            width: 100%;
+            padding: 18px;
+            margin-bottom: 15px;
+            background: #0b0b18;
+            color: white;
+            border: 1px solid #555;
+            border-radius: 10px;
+            font-size: 25px;
+            text-align: right;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .buttons button {
+            padding: 18px 5px;
+            border: none;
+            border-radius: 10px;
+            background: #292944;
+            color: white;
+            font-size: 19px;
+            cursor: pointer;
+        }
+
+        .buttons button:hover {
+            background: #9333ea;
+        }
+
+        .buttons .operator {
+            background: #7135a8;
+        }
+
+        .buttons .equal {
+            background: #9333ea;
+        }
+
+        .back {
+            display: inline-block;
+            margin: 25px;
+            color: #c084fc;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+
+    <a href="../index.html" class="back">← Back to NEXORA</a>
+
+    <h1 style="text-align:center; margin-top:20px;">
+        🧮 Calculator
+    </h1>
+
+    <div class="calculator">
+
+        <input type="text" id="display"
+               placeholder="0" readonly>
+
+        <div class="buttons">
+            <button onclick="clearDisplay()">AC</button>
+            <button onclick="deleteLast()">DEL</button>
+            <button onclick="appendValue('%')">%</button>
+            <button class="operator" onclick="appendValue('/')">÷</button>
+
+            <button onclick="appendValue('7')">7</button>
+            <button onclick="appendValue('8')">8</button>
+            <button onclick="appendValue('9')">9</button>
+            <button class="operator" onclick="appendValue('*')">×</button>
+
+            <button onclick="appendValue('4')">4</button>
+            <button onclick="appendValue('5')">5</button>
+            <button onclick="appendValue('6')">6</button>
+            <button class="operator" onclick="appendValue('-')">−</button>
+
+            <button onclick="appendValue('1')">1</button>
+            <button onclick="appendValue('2')">2</button>
+            <button onclick="appendValue('3')">3</button>
+            <button class="operator" onclick="appendValue('+')">+</button>
+
+            <button onclick="appendValue('0')">0</button>
+            <button onclick="appendValue('.')">.</button>
+            <button class="equal" onclick="calculate()">=</button>
+        </div>
+    </div>
+
+    <script>
+        const display = document.getElementById("display");
+
+        function appendValue(value) {
+            display.value += value;
+        }
+
+        function clearDisplay() {
+            display.value = "";
+        }
+
+        function deleteLast() {
+            display.value = display.value.slice(0, -1);
+        }
+
+        function calculate() {
+            try {
+                const expression = display.value;
+
+                if (!/^[0-9+\-*/%.()\s]+$/.test(expression)) {
+                    throw new Error("Invalid input");
+                }
+
+                const result = Function(
+                    '"use strict"; return (' + expression + ')'
+                )();
+
+                display.value = Number.isFinite(result)
+                    ? result
+                    : "Error";
+
+            } catch {
+                display.value = "Error";
+            }
+        }
+    </script>
+
+</body>
+</html>
